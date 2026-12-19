@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8">
+<title>人格原型测试 · 100 题</title>
+<meta name="claude:search" content="基于荣格十二原型的人格测试，共 100 道题，纯本地运行、无需联网或注册。给出主原型、天赋、人生追求、人格阴影、命运之路与成长方向，支持两人原型配对，并在本机累积原型分布统计。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4ecd8;--fg:#2b2418;--mu:#7a6a4a;--ac:#9a6a14;--cd:#fffaf0;--ln:#d9c9a0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0b12;--fg:#e8d5a0;--mu:#9c8d68;--ac:#c8953a;--cd:#15131c;--ln:#3a3224}}
+:root[data-theme="dark"]{--bg:#0b0b12;--fg:#e8d5a0;--mu:#9c8d68;--ac:#c8953a;--cd:#15131c;--ln:#3a3224}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--fg);font-family:Georgia,"Songti SC","Noto Serif SC",serif}
+#app{max-width:560px;margin:0 auto;padding:28px 18px 48px}
+h1{font-weight:300;letter-spacing:.3em;text-align:center;font-size:30px;margin:24px 0 8px}
+h2{font-weight:400;color:var(--ac);font-size:15px;letter-spacing:.15em;margin:0 0 8px}
+.sub{text-align:center;color:var(--mu);font-size:14px;line-height:1.9}
+.c{background:var(--cd);border:1px solid var(--ln);border-radius:4px;padding:16px 18px;margin:12px 0;line-height:1.9;font-size:14px}
+.b{display:block;width:100%;box-sizing:border-box;padding:13px;margin:8px 0;background:transparent;color:var(--fg);border:1px solid var(--ln);border-radius:3px;font:inherit;font-size:14px;cursor:pointer;text-align:center}
+.b:hover,.b.p{border-color:var(--ac);color:var(--ac)}
+.q{font-size:18px;line-height:1.9;margin:28px 0;min-height:110px}
+.pg{height:3px;background:var(--ln);margin:6px 0 0}.pg i{display:block;height:3px;background:var(--ac)}
+.r{display:flex;align-items:center;gap:8px;font-size:12px;margin:5px 0}.r span:first-child{width:62px}.r em{flex:1;height:6px;background:var(--ln);display:block}.r em i{display:block;height:6px;background:var(--ac)}.r span:last-child{width:34px;text-align:right;color:var(--mu)}
+.big{text-align:center;font-size:42px;color:var(--ac);margin:16px 0 0}.mu{color:var(--mu);font-size:12px}
+textarea{width:100%;box-sizing:border-box;background:var(--cd);color:var(--fg);border:1px solid var(--ln);padding:8px;font:12px monospace;min-height:64px}
+.row{display:flex;gap:8px}.row .b{flex:1}
+</style></head><body><div id="app"></div>
+<script>
+const K=['hero','care','sage','expl','crea','magi','rule','love','jest','inno','outl','evry'];
+const D={
+hero:{n:'英雄',s:'⚔',g:'面对险境仍能挺身而出的意志与行动力',q:'证明自己的价值，并守护值得守护的事',sn:'暴君',st:'勇气失控成控制欲，对软弱缺乏耐心，把一切都当成必须赢的战斗',gr:'学会示弱与求助，让力量成为托举而非压制',x:['面对困难，我的第一反应是迎上去','别人退缩时，我常站出来','越难的挑战越让我兴奋','我愿为信念承担代价','我习惯扛下最重的那一部分','被说“不可能”，我反而更想试','我很难容忍自己的懦弱','危机中我会变得冷静而坚定','我常用“证明自己”来激励自己']},
+care:{n:'照料者',s:'♡',g:'敏锐体察他人需求，给人安全感',q:'被需要，并让世界变得更温柔',sn:'殉道者',st:'付出变成隐秘的债，不被回报时生出委屈与操控',gr:'先给自己戴好氧气面罩，学会说“不”',x:['我总会先留意谁不舒服','帮到别人让我感到踏实','我常把别人的需要放在自己前面','朋友遇到难处，第一个想到我','我很难对开口求助的人说不','我会记住别人的小习惯和喜好','看到有人受苦，我会坐立不安','我擅长营造让人放松的氛围']},
+sage:{n:'智者',s:'◎',g:'穿透表象的洞察与冷静的判断',q:'看清真相，理解事物的全貌',sn:'冷眼旁观者',st:'以分析代替感受，躲进头脑，居高临下',gr:'让理解落进生活，允许自己被情感淋湿',x:['我习惯先弄懂原理再行动','独自思考让我充电','我常问“这背后真正的原因是什么”','我更相信证据而不是感觉','读书或学习是我的日常享受','我常是人群里冷静的观察者','我愿意推翻自己曾经的看法','我追求看清事情的全貌','面对情绪，我会先试着分析它']},
+expl:{n:'探索者',s:'◈',g:'对未知的好奇与独立生存的勇气',q:'找到属于自己的道路与自由',sn:'永远的逃离者',st:'自由变成逃避承诺，每到深处就想离开',gr:'在一处扎根，发现深度也是一种远方',x:['我受不了一成不变的生活','陌生的地方让我兴奋','我宁可冒险也不愿被困住','我常想“远方还有什么”','我不喜欢被承诺束缚','我经常开启新的计划或旅程','独自上路让我感到自由','在一个地方待太久会让我窒息']},
+crea:{n:'创造者',s:'✦',g:'把无形之物带入现实的想象与匠心',q:'创造有价值、能留存的作品',sn:'完美主义的囚徒',st:'因“不够好”迟迟不肯完成，把作品等同于自我',gr:'允许不完美的作品存在，让创造连接世界而非隔离自己',x:['我脑中总有想做出来的东西','我无法忍受平庸的作品','创作时我会忘记时间','我用作品说出说不出口的话','我对美和细节极度敏感','痛苦常常能转化为我的灵感','我常觉得“还不够好”而反复修改','我想留下属于自己的印记','我常把生活当作素材']},
+magi:{n:'魔法师',s:'⟡',g:'洞察规律并促成转化的能力',q:'让愿景成真，引发深层的改变',sn:'操控者',st:'洞察沦为利用人心的工具，用“为你好”包装控制',gr:'以赋能代替操纵，让他人发现自己的力量',x:['我相信事物可以被彻底转化','我常有“一切都相连”的直觉','我善于看见别人看不到的可能','我喜欢促成改变发生的瞬间','我会设想一个更好的版本，并让它成真','我对象征、梦和巧合很敏感','我能感到气氛即将发生变化','我希望人们在我身边发生蜕变']},
+rule:{n:'统治者',s:'♛',g:'建立秩序、整合资源、承担责任',q:'创造稳定繁荣、可传承的体系',sn:'独裁者',st:'对失控的恐惧化为控制，视异见为威胁',gr:'学会授权与倾听，真正的权威无需靠恐惧维系',x:['我喜欢把混乱整理成秩序','我会自然承担起组织者的角色','我对失控有深深的不安','我习惯为长远做布局','我认为责任比自由更重要','我习惯做最后拍板的人','我重视规则与体面','我希望自己建立的东西能长久']},
+love:{n:'恋人',s:'✿',g:'深度的共情、热情与对美的感知',q:'与所爱之人和事深深相融',sn:'执念者',st:'深情变依附，用强度证明爱，害怕被抛弃',gr:'学会松开手掌，让爱有呼吸的空间',x:['我渴望与人深度相连','我对美、气味、触感格外敏感','我爱得很投入，也容易受伤','我愿为所爱全情投入','平淡的关系让我不满足','我常被某个人或事物强烈吸引','被忽视比被批评更让我难受','我会记住每一个动人的瞬间','我很难对在乎的人保持淡然']},
+jest:{n:'弄臣',s:'◉',g:'点亮气氛、化解僵局的轻盈与机智',q:'活在当下，享受生命的好玩',sn:'逃避的小丑',st:'用笑话回避痛苦，别人需要认真时转移话题',gr:'偶尔摘下面具，让真实的情绪被看见',x:['我常用玩笑化解尴尬','我相信生活应该好玩','我不喜欢太严肃的场合','我能让气氛轻松起来','我常用幽默掩饰真实的感受','我讨厌虚伪与装腔作势','沉重的时刻我也忍不住想开玩笑','活在当下比计划未来更重要']},
+inno:{n:'天真者',s:'☽',g:'信任、乐观与重新开始的能力',q:'回到简单、安全而美好的状态',sn:'拒绝长大的孩子',st:'否认黑暗，用期待代替清醒，幻灭时整个崩塌',gr:'看清黑暗之后仍选择光明，这才是成熟的纯真',x:['我相信多数人本质上是善良的','我渴望简单、纯粹的生活','我倾向于往好处想','我容易被美好的小事打动','我不愿面对太黑暗的真相','我相信事情最后会好起来','我很看重信任与诚实','我害怕做错事而被责罚']},
+outl:{n:'叛逆者',s:'⚡',g:'打破僵局、直言不讳的破局之力',q:'推翻失效的旧秩序，活得真实',sn:'虚无的破坏者',st:'反抗失去方向，只剩愤怒与自毁，反叛成了目的',gr:'把破坏转为建设，知道自己为何而战',x:['我对既定规则本能地怀疑','我欣赏打破常规的人','我宁愿被误解也不愿伪装','看到不公，我想把它推翻','我常有想“砸碎一切重来”的冲动','我不喜欢被人指挥','我会故意走少有人走的路','我觉得主流常常是虚伪的']},
+evry:{n:'凡人',s:'◇',g:'脚踏实地、真诚共情与团队默契',q:'归属，被接纳为“自己人”',sn:'永恒的受害者',st:'过度自怜与随大流，放弃主动，怕被看见',gr:'承认脆弱即是勇气，主动发出自己的声音',x:['我希望自己被当成普通人接纳','我很在意是否合群','我相信踏实和互助比野心更重要','我常担心被抛下或被忽略','我愿意做靠谱的普通人','面对世间的不公，我有切身的无力感','我偏好朴素、不张扬的生活','我常怕给人添麻烦']}
+};
+const COMP={hero:'care',care:'hero',sage:'jest',jest:'sage',expl:'rule',rule:'expl',crea:'evry',evry:'crea',magi:'inno',inno:'magi',love:'outl',outl:'love'};
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const L=[];K.forEach(k=>D[k].x.forEach(t=>L.push({k,t})));
+for(let i=L.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[L[i],L[j]]=[L[j],L[i]]}
+const ls={g(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},s(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const S={a:ls.g('arch_prog')||[],sc:null};
+const $=h=>{document.getElementById('app').innerHTML=h;window.scrollTo(0,0)};
+const score=a=>{const s={},c={};K.forEach(k=>{s[k]=0;c[k]=0});a.forEach((v,i)=>{s[L[i].k]+=v-1;c[L[i].k]++});const o={};K.forEach(k=>o[k]=c[k]?Math.round(s[k]/(c[k]*4)*100):0);return o};
+const rank=o=>K.slice().sort((x,y)=>o[y]-o[x]);
+const enc=o=>'AR'+K.map(k=>String(o[k]).padStart(3,'0')).join('');
+const dec=t=>{const m=/AR(\d{36})/.exec(t||'');if(!m)return null;const o={};K.forEach((k,i)=>o[k]=Math.min(100,+m[1].slice(i*3,i*3+3)));return o};
+const bars=o=>rank(o).map(k=>`<div class="r"><span>${D[k].s} ${D[k].n}</span><em><i style="width:${o[k]}%"></i></em><span>${o[k]}</span></div>`).join('');
+
+function home(){const n=S.a.length;
+$(`<h1>人格原型测试</h1><p class="sub">荣格十二原型 · 100 题 · 约 15 分钟<br>没有标准答案，凭第一直觉作答</p>
+<div class="c">测试会给出你的主原型、天赋、人生追求、人格阴影、命运之路与成长方向。全部在你的设备上运行，无需联网、无需注册。</div>
+${n>0&&n<100?`<button class="b p" onclick="quiz()">继续作答（已完成 ${n}/100）</button><button class="b" onclick="restart()">重新开始</button>`:`<button class="b p" onclick="restart()">开始测试</button>`}
+${n>=100?`<button class="b" onclick="finish(true)">查看上次结果</button>`:''}
+<div class="row"><button class="b" onclick="pair()">原型配对</button><button class="b" onclick="stats()">统计</button></div>`)}
+function restart(){S.a=[];S.sc=null;ls.s('arch_prog',[]);quiz()}
+function quiz(){const i=S.a.length;if(i>=100)return finish();
+const lb=['完全不符','不太符','说不准','比较符','完全符'];
+$(`<div class="mu">${i+1} / 100</div><div class="pg"><i style="width:${i}%"></i></div>
+<div class="q">${L[i].t}</div>${lb.map((t,j)=>`<button class="b" onclick="ans(${j+1})">${t}</button>`).join('')}
+<button class="b mu" onclick="back()" ${i?'':'disabled'}>← 上一题</button><button class="b mu" onclick="home()">暂存并返回</button>`)}
+function ans(n){S.a.push(n);ls.s('arch_prog',S.a);quiz()}
+function back(){S.a.pop();ls.s('arch_prog',S.a);quiz()}
+function rec(sc){const t=rank(sc),st=ls.g('arch_stats')||{n:0,top:{},sum:{},pair:{}};
+st.n++;st.top[t[0]]=(st.top[t[0]]||0)+1;K.forEach(k=>st.sum[k]=(st.sum[k]||0)+sc[k]);const p=t[0]+'+'+t[1];st.pair[p]=(st.pair[p]||0)+1;ls.s('arch_stats',st)}
+function finish(view){S.sc=score(S.a);if(!view&&!ls.g('arch_rec_'+S.a.join('').length+enc(S.sc))){rec(S.sc);ls.s('arch_rec_'+S.a.join('').length+enc(S.sc),1)}
+const sc=S.sc,t=rank(sc),a=D[t[0]],b=D[t[1]],c=D[t[2]];
+$(`<div class="mu" style="text-align:center">你的主原型</div><div class="big">${a.s}</div><h1 style="margin-top:4px">${a.n}</h1>
+<p class="sub">${b.s} ${b.n} · ${c.s} ${c.n}</p>
+<div class="c"><h2>原型密码</h2>以【${a.n}】为底色，借【${b.n}】之力行走世间；【${c.n}】是你尚未完全点亮的潜隐之光。三者之间的张力，就是你独特的人格质地。</div>
+<div class="c"><h2>天赋点</h2>${a.g}；辅以${b.g}。</div>
+<div class="c"><h2>人生追求</h2>灵魂深处，你渴望${a.q}；同时也在寻找：${b.q}。</div>
+<div class="c"><h2>人格阴影 · ${a.sn}</h2>${a.st}。<br><span class="mu">次阴影「${b.sn}」：${b.st}。</span></div>
+<div class="c"><h2>命运之路</h2>你的人生大概率沿着“${a.n}的主线 + ${b.n}的转折”展开；当【${a.sn}】的模式出现，就是命运在提醒你转向。</div>
+<div class="c"><h2>成长方向</h2>${a.gr}。<br>其次：${b.gr}。</div>
+<div class="c"><h2>十二原型得分</h2>${bars(sc)}</div>
+<div class="c"><h2>你的配对码</h2><textarea readonly onclick="this.select()">${enc(sc)}</textarea><div class="mu">把它发给对方，即可在“原型配对”中比对。</div></div>
+<button class="b p" onclick="pair('${enc(sc)}')">原型配对</button><div class="row"><button class="b" onclick="stats()">统计</button><button class="b" onclick="home()">返回</button></div>
+<p class="mu">本测试基于荣格原型理论，仅供自我探索与娱乐，不构成心理诊断。</p>`)}
+function pair(code){$(`<h1>原型配对</h1><p class="sub">各自完成测试后，互换配对码</p>
+<div class="c"><h2>甲的配对码</h2><textarea id="pa">${code||(S.sc?enc(S.sc):'')}</textarea></div>
+<div class="c"><h2>乙的配对码</h2><textarea id="pb" placeholder="粘贴对方的配对码"></textarea></div>
+<button class="b p" onclick="calc()">解读我们的组合</button><div id="pr"></div><button class="b" onclick="home()">返回</button>`)}
+function calc(){const A=dec(pa.value),B=dec(pb.value),o=document.getElementById('pr');
+if(!A||!B){o.innerHTML='<div class="c">请粘贴两个有效的配对码（以 AR 开头）。</div>';return}
+const ta=rank(A),tb=rank(B),x=D[ta[0]],y=D[tb[0]];
+const sim=Math.round(100-K.reduce((s,k)=>s+Math.abs(A[k]-B[k]),0)/12);
+const sh=ta.slice(0,3).filter(k=>tb.slice(0,3).includes(k));
+let rel,txt;
+if(ta[0]===tb[0]){rel='镜像型';txt='你们像照镜子：彼此一眼就懂，也最容易放大共同的盲点。要刻意引入对方不擅长的视角。'}
+else if(COMP[ta[0]]===tb[0]){rel='互补型';txt='你们是荣格式的“对角”组合：一方的短板正是另一方的长项，张力大、成长也大，前提是欣赏差异而非改造对方。'}
+else if(sh.length){rel='同频型';txt='你们的核心原型有重叠（'+sh.map(k=>D[k].n).join('、')+'），有共同语言，同时各自保有独特的侧面。'}
+else{rel='异质型';txt='你们的原型差异较大，起初可能互相好奇也互相不解。沟通成本更高，但彼此打开的新世界也更多。'}
+o.innerHTML=`<div class="c"><h2>${x.s}${x.n} × ${y.s}${y.n} · ${rel}</h2>契合度 ${sim}%<br>${txt}</div>
+<div class="c"><h2>互相滋养</h2>甲的天赋“${x.g}”，正好回应乙对“${y.q}”的渴望；乙的天赋“${y.g}”，也能滋养甲对“${x.q}”的追求。</div>
+<div class="c"><h2>阴影碰撞</h2>甲的「${x.sn}」模式遇上乙的「${y.sn}」模式时最容易起冲突。<br><span class="mu">甲：${x.st}<br>乙：${y.st}</span></div>
+<div class="c"><h2>相处建议</h2>甲：${x.gr}。<br>乙：${y.gr}。</div>`}
+function stats(){const st=ls.g('arch_stats')||{n:0,top:{},sum:{},pair:{}};
+const avg={};K.forEach(k=>avg[k]=st.n?Math.round((st.sum[k]||0)/st.n):0);
+const tp=K.slice().sort((x,y)=>(st.top[y]||0)-(st.top[x]||0));
+const pr=Object.entries(st.pair).sort((x,y)=>y[1]-x[1]).slice(0,5);
+$(`<h1>统计</h1><p class="sub">本设备已累计 ${st.n} 份结果<br><span class="mu">数据只存在本浏览器，换设备不会同步</span></p>
+<div class="c"><h2>主原型分布</h2>${tp.map(k=>`<div class="r"><span>${D[k].s} ${D[k].n}</span><em><i style="width:${st.n?(st.top[k]||0)/st.n*100:0}%"></i></em><span>${st.top[k]||0}</span></div>`).join('')}</div>
+<div class="c"><h2>各原型平均得分</h2>${bars(avg)}</div>
+<div class="c"><h2>常见组合（主+次）</h2>${pr.length?pr.map(([p,n])=>{const [u,v]=p.split('+');return`${D[u].n} + ${D[v].n}：${n} 次`}).join('<br>'):'暂无数据'}</div>
+<div class="c"><h2>导出 / 导入（合并多人数据）</h2><textarea id="ex">${JSON.stringify(st)}</textarea>
+<button class="b" onclick="imp()">把上方内容合并进本机统计</button><div id="im" class="mu"></div></div>
+<button class="b" id="clr" onclick="clr()">清空统计</button><button class="b" onclick="home()">返回</button>`)}
+function imp(){try{const d=JSON.parse(ex.value),st=ls.g('arch_stats')||{n:0,top:{},sum:{},pair:{}};
+if(JSON.stringify(d)===JSON.stringify(st)){im.textContent='内容与本机相同，未重复合并';return}
+const num=v=>Number.isFinite(+v)?+v:0;st.n+=num(d.n);
+K.forEach(k=>{st.top[k]=(st.top[k]||0)+num((d.top||{})[k]);st.sum[k]=(st.sum[k]||0)+num((d.sum||{})[k])});
+Object.entries(d.pair||{}).forEach(([p,n])=>{if(/^[a-z]{4}\+[a-z]{4}$/.test(p))st.pair[p]=(st.pair[p]||0)+num(n)});
+ls.s('arch_stats',st);stats()}catch(e){im.textContent='格式不正确，无法导入'}}
+function clr(){const b=document.getElementById('clr');if(b.dataset.s){ls.s('arch_stats',null);stats()}else{b.dataset.s=1;b.textContent='再点一次确认清空'}}
+home();
+</script></body></html>
